@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLoaderData } from 'react-router-dom'
 import broadcast from '../../assets/icons/broadcast.svg'
 import calendarBtn from '../../assets/icons/calendar-btn.svg'
 import calendarMeta from '../../assets/icons/calendar-meta.svg'
@@ -16,7 +16,9 @@ import videoChip from '../../assets/icons/video-chip.svg'
 import videoRow from '../../assets/icons/video-row.svg'
 import { useCallPhase } from '../../components/AppLayout'
 import { Button, Icon, PhotoAvatar, useDismiss, useToast } from '../../components/ui'
-import { inr, requests as initialRequests, upcoming as initialUpcoming, type Request, type Upcoming } from '../../data'
+import { bookingsApi } from '../../api/bookings'
+import { inr, type Request, type Upcoming } from '../../data'
+import type { Decline } from './DeclineModal'
 import DeclineModal from './DeclineModal'
 import RequestPanel from './RequestPanel'
 
@@ -73,7 +75,7 @@ function RequestCard({ r, onView, onDecline, onAccept }: { r: Request; onView: (
     <article className="flex flex-col gap-[14px] rounded-[14px] border border-line p-5">
       <div className="flex items-start gap-[14px]">
         <div className="flex flex-1 items-start gap-2">
-          <PhotoAvatar photo={r.photo} />
+          <PhotoAvatar photo={r.photo} name={r.name} />
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <span className="text-[15px] font-semibold text-ink">{r.name}</span>
@@ -159,7 +161,7 @@ function UpcomingRow({ u, onDetails, onCancelAll }: { u: Upcoming; onDetails: ()
         <span className={`text-[18px] ${u.isToday ? 'text-white' : 'text-ink'}`}>{u.dayNum}</span>
       </div>
       <div className="flex min-w-0 flex-1 items-start gap-2">
-        <PhotoAvatar photo={u.photo} />
+        <PhotoAvatar photo={u.photo} name={u.name} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-[14px] font-semibold text-ink">{u.name}</span>
           <span className="flex items-center gap-2 text-[13px] text-muted">
@@ -216,34 +218,51 @@ function NextCallCard({ u }: { u: Upcoming }) {
   )
 }
 
+const UNDO_MS = 5000
+
 type Panel = { type: 'request'; item: Request } | { type: 'upcoming'; item: Upcoming }
 
 export default function BookingsPage() {
   const toast = useToast()
-  const [requests, setRequests] = useState(initialRequests)
-  const [upcoming, setUpcoming] = useState(initialUpcoming)
+  const data = useLoaderData() as { requests: Request[]; upcoming: Upcoming[] }
+  const [requests, setRequests] = useState(data.requests)
+  const [upcoming, setUpcoming] = useState(data.upcoming)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [declining, setDeclining] = useState<Request | null>(null)
 
-  const accept = (r: Request) => {
+  const accept = async (r: Request) => {
     setPanel(null)
-    setRequests((rs) => rs.filter((x) => x.id !== r.id))
-    // shortcut: accepted calls aren't added to Upcoming; needs real dates once a backend exists.
-    toast({ text: `Call confirmed with ${r.name.split(' ')[0]} · ${r.whenShort}` })
+    try {
+      await bookingsApi.accept(r.id)
+      setRequests((rs) => rs.filter((x) => x.id !== r.id))
+      setUpcoming(await bookingsApi.upcoming())
+      toast({ text: `Call confirmed with ${r.name.split(' ')[0]} · ${r.whenShort}` })
+    } catch (err) {
+      toast({ text: (err as Error).message })
+    }
   }
 
-  const decline = (r: Request) => {
+  // The API call waits out the toast's Undo window, so Undo never has to reverse a refund.
+  const commitAfterUndoWindow = (commit: () => Promise<unknown>, rollback: () => void) => {
+    const timer = setTimeout(() => commit().catch((err: Error) => (rollback(), toast({ text: err.message }))), UNDO_MS)
+    return () => (clearTimeout(timer), rollback())
+  }
+
+  const decline = (r: Request, d: Decline) => {
     const before = requests
     setDeclining(null)
     setPanel(null)
     setRequests((rs) => rs.filter((x) => x.id !== r.id))
-    toast({ text: `Request declined · ${r.name.split(' ')[0]} is refunded ${inr(r.price)}`, undo: () => setRequests(before) })
+    toast({
+      text: `Request declined · ${r.name.split(' ')[0]} is refunded ${inr(r.price)}`,
+      undo: commitAfterUndoWindow(() => bookingsApi.decline(r.id, d), () => setRequests(before)),
+    })
   }
 
   const cancelAll = () => {
     const before = upcoming
     setUpcoming([])
-    toast({ text: 'All upcoming calls cancelled · Fans are refunded', undo: () => setUpcoming(before) })
+    toast({ text: 'All upcoming calls cancelled · Fans are refunded', undo: commitAfterUndoWindow(bookingsApi.cancelUpcoming, () => setUpcoming(before)) })
   }
 
   const next = upcoming.find((u) => u.isToday)

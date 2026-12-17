@@ -9,12 +9,15 @@ export const Icon = ({ src, size, className = '' }: { src: string; size: number;
   <img src={src} width={size} height={size} alt="" className={`block shrink-0 ${className}`} />
 )
 
-export const PhotoAvatar = ({ photo, size = 24 }: { photo: Photo; size?: number }) => (
+export const PhotoAvatar = ({ photo, name, size = 24 }: { photo: Photo | null; name: string; size?: number }) =>
+  photo ? (
   <span className="relative shrink-0" style={{ width: size, height: size }}>
     <img src={photo.bg} alt="" className="absolute inset-0 size-full" />
     <img src={photo.src} alt="" className="absolute object-cover" style={{ inset: photo.inset }} />
   </span>
-)
+  ) : (
+    <InitialAvatar name={name} size={size} />
+  )
 
 export const InitialAvatar = ({ name, size = 24, dark = false }: { name: string; size?: number; dark?: boolean }) => (
   <span

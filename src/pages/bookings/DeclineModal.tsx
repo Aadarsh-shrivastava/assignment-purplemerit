@@ -5,6 +5,7 @@ import { inr, type Request } from '../../data'
 
 const REASONS = ['I’m not available then', 'Not something I offer', 'Fully booked this week', 'Other']
 const MAX = 300
+export type Decline = { reason: string; message?: string; sendLink: boolean }
 
 export default function DeclineModal({
   request,
@@ -13,7 +14,7 @@ export default function DeclineModal({
 }: {
   request: Request | null
   onClose: () => void
-  onConfirm: (r: Request) => void
+  onConfirm: (r: Request, d: Decline) => void
 }) {
   return (
     <Modal open={!!request} onClose={onClose} width={560} label="Decline request">
@@ -23,7 +24,7 @@ export default function DeclineModal({
   )
 }
 
-function DeclineForm({ r, onClose, onConfirm }: { r: Request; onClose: () => void; onConfirm: (r: Request) => void }) {
+function DeclineForm({ r, onClose, onConfirm }: { r: Request; onClose: () => void; onConfirm: (r: Request, d: Decline) => void }) {
   const [reason, setReason] = useState(REASONS[0])
   const [message, setMessage] = useState('')
   const [sendLink, setSendLink] = useState(true)
@@ -100,7 +101,7 @@ function DeclineForm({ r, onClose, onConfirm }: { r: Request; onClose: () => voi
         <Button size="md" onClick={onClose}>
           Cancel
         </Button>
-        <Button tone="danger" size="md" onClick={() => onConfirm(r)}>
+        <Button tone="danger" size="md" onClick={() => onConfirm(r, { reason, message: message.trim() || undefined, sendLink })}>
           Decline request
         </Button>
       </div>
