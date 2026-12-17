@@ -4,7 +4,7 @@ import caretLeft from '../../assets/icons/caret-left-cal.svg'
 import caretRight from '../../assets/icons/caret-right-cal.svg'
 import warning from '../../assets/icons/warning.svg'
 import { Button, CloseX, Icon, Modal } from '../../components/ui'
-import { TODAY, bookedCalls, type Override } from '../../data'
+import { TODAY, type BookedCall, type Override } from '../../data'
 
 const DAY_MS = 86_400_000
 const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', opts)
@@ -15,22 +15,24 @@ const days = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY_
 export default function UnavailableModal({
   open,
   overrides,
+  booked,
   onClose,
   onAdd,
 }: {
   open: boolean
   overrides: Override[]
+  booked: BookedCall[]
   onClose: () => void
   onAdd: (o: Override) => void
 }) {
   return (
     <Modal open={open} onClose={onClose} width={560} label="Add unavailable days">
-      {open && <Form overrides={overrides} onClose={onClose} onAdd={onAdd} />}
+      {open && <Form overrides={overrides} booked={booked} onClose={onClose} onAdd={onAdd} />}
     </Modal>
   )
 }
 
-function Form({ overrides, onClose, onAdd }: { overrides: Override[]; onClose: () => void; onAdd: (o: Override) => void }) {
+function Form({ overrides, booked, onClose, onAdd }: { overrides: Override[]; booked: BookedCall[]; onClose: () => void; onAdd: (o: Override) => void }) {
   const [month, setMonth] = useState(new Date(TODAY.getFullYear(), TODAY.getMonth(), 1))
   const [from, setFrom] = useState<Date | null>(null)
   const [to, setTo] = useState<Date | null>(null)
@@ -45,7 +47,7 @@ function Form({ overrides, onClose, onAdd }: { overrides: Override[]; onClose: (
     setTo(d)
   }
   const end = to ?? from
-  const affected = from && end ? bookedCalls.filter((c) => inRange(c.date, from, end)) : []
+  const affected = from && end ? booked.filter((c) => inRange(c.date, from, end)) : []
 
   const first = month.getDay() === 0 ? 6 : month.getDay() - 1 // Monday-first grid
   const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()

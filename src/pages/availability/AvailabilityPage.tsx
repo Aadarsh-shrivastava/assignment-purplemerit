@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useBlocker } from 'react-router-dom'
+import { Link, useBlocker, useLoaderData } from 'react-router-dom'
 import arrowLeft from '../../assets/icons/arrow-left.svg'
 import caretDown11 from '../../assets/icons/caret-down-11.svg'
 import caretDown12 from '../../assets/icons/caret-down-12.svg'
@@ -9,19 +9,16 @@ import globe from '../../assets/icons/globe-tz.svg'
 import shield from '../../assets/icons/shield.svg'
 import { FloatingBookingLink } from '../../components/AppLayout'
 import { Button, Checkbox, Icon, Modal, useToast } from '../../components/ui'
-import { DAYS, RECOMMENDED, RULES, initialOverrides, initialWeek, type Day, type Override } from '../../data'
+import { availabilityApi, type AvailabilityState as State } from '../../api/availability'
+import { DAYS, RECOMMENDED, RULES, type BookedCall, type Day } from '../../data'
 import { fmtRange, overlaps, type Block } from '../../lib/time'
 import CopyHoursPopover from './CopyHoursPopover'
 import TimeSelect from './TimeSelect'
 import UnavailableModal from './UnavailableModal'
 
 const TIMEZONES = ['Asia/Kolkata (IST)', 'Asia/Dubai (GST)', 'Europe/London (GMT)', 'America/New_York (EST)']
-type State = { week: Day[]; overrides: Override[]; rules: typeof RECOMMENDED; tz: string }
 type Change = 'weekly hours' | 'unavailable days' | 'booking rules' | 'time zone'
 
-const initial: State = { week: initialWeek, overrides: initialOverrides, rules: RECOMMENDED, tz: TIMEZONES[0] }
-// Module-level so saved changes survive leaving and re-entering the page (until a backend exists).
-let saved = initial
 
 function PillSelect({ value, options, onChange, label, className = '' }: { value: string; options: string[]; onChange: (v: string) => void; label: string; className?: string }) {
   return (
@@ -73,6 +70,8 @@ const Card = ({ title, desc, children, className = '' }: { title: string; desc: 
 
 export default function AvailabilityPage() {
   const toast = useToast()
+  const loaded = useLoaderData() as { availability: State; booked: BookedCall[] }
+  const [saved, setSaved] = useState(loaded.availability)
   const [s, setS] = useState<State>(saved)
   const [lastChange, setLastChange] = useState<Change>('weekly hours')
   const [saving, setSaving] = useState(false)
@@ -96,15 +95,17 @@ export default function AvailabilityPage() {
   }
   const setDay = (i: number, day: Day) => update('weekly hours', { week: s.week.map((d, j) => (j === i ? day : d)) })
 
-  const save = (then?: () => void) => {
+  const save = async (then?: () => void) => {
     setSaving(true)
-    // shortcut: fake network delay; replace with an API call when the backend lands.
-    setTimeout(() => {
-      saved = s
-      setSaving(false)
+    try {
+      await availabilityApi.save(s)
+      setSaved(s)
       toast({ text: 'Availability saved · Your booked calls stay as they are', tone: 'teal' })
       then?.()
-    }, 800)
+    } catch (err) {
+      toast({ text: (err as Error).message })
+    }
+    setSaving(false)
   }
 
   return (
@@ -287,6 +288,7 @@ export default function AvailabilityPage() {
       <UnavailableModal
         open={addingDays}
         overrides={s.overrides}
+        booked={loaded.booked}
         onClose={() => setAddingDays(false)}
         onAdd={(o) => {
           update('unavailable days', { overrides: [...s.overrides, o].sort((a, b) => +a.from - +b.from) })
