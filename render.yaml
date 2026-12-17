@@ -1,0 +1,25 @@
+# Render blueprint for the API. The frontend (Vercel) proxies /api here, so the browser only sees one origin.
+services:
+  - type: web
+    name: creators-app-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.18.0
+      # Free plan has no persistent disk: the DB resets on redeploy and the demo data is re-seeded.
+      # For durable data, add a disk (paid plan) and point DATABASE_PATH at it, e.g. /var/data/app.db.
+      - key: DATABASE_PATH
+        value: ./data/app.db
+      - key: OTP_DEMO_CODE
+        value: "123456"
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEMO_NOW
+        value: 2026-10-05T13:45:00+05:30
