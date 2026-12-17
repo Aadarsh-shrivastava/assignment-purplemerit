@@ -30,3 +30,8 @@ button {
 button:disabled {
   cursor: default;
 }
+
+/* Crop zoom slider: thin grey track, round grey thumb (per design). */
+.zoom-range { appearance: none; background: #e2e0e6; border-radius: 999px; }
+.zoom-range::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #d4d3d8; border: 1px solid #c9c8ce; cursor: pointer; }
+.zoom-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #d4d3d8; border: 1px solid #c9c8ce; cursor: pointer; }
