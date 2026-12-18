@@ -22,7 +22,7 @@ export async function buildApp({ databasePath, logger = true }: { databasePath: 
   app.addHook('onClose', async () => db.close())
 
   if (config.corsOrigin.length) {
-    await app.register(cors, { origin: config.corsOrigin, credentials: true })
+    await app.register(cors, { origin: config.corsOrigin, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'] })
   }
   await app.register(cookie)
   await app.register(rateLimit, { max: 120, timeWindow: '1 minute' })
