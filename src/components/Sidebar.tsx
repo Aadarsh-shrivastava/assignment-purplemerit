@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, useLoaderData, useNavigate } from 'react-router-dom'
 import bookOpen from '../assets/icons/book-open.svg'
 import calendar from '../assets/icons/calendar-nav.svg'
 import caretDown from '../assets/icons/caret-down.svg'
@@ -9,7 +10,8 @@ import house from '../assets/icons/house.svg'
 import images from '../assets/icons/images.svg'
 import lightning from '../assets/icons/lightning.svg'
 import wallet from '../assets/icons/wallet.svg'
-import { Icon } from './ui'
+import { api, type User } from '../auth/store'
+import { Icon, useDismiss } from './ui'
 
 type Item = { label: string; icon: string; to: string; badge?: number }
 const sections: { title: string; items: Item[] }[] = [
@@ -69,7 +71,50 @@ function NavItem({ item }: { item: Item }) {
   )
 }
 
+const initials = (u: User) => ((u.firstName?.[0] ?? '') + (u.lastName?.[0] ?? '')).toUpperCase() || (u.email ?? u.phone ?? '?')[0].toUpperCase()
+
+function AccountMenu({ me }: { me: User }) {
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const ref = useDismiss(open, () => setOpen(false))
+  const logout = async () => {
+    await api.logout().catch(() => {})
+    navigate('/login', { replace: true })
+  }
+  return (
+    <div ref={ref} className="relative">
+      {open && (
+        <div role="menu" className="absolute bottom-full left-0 mb-2 w-full rounded-[12px] border border-[#e3e0db] bg-white p-[6px] shadow-[0_8px_12px_#00000024]">
+          <button type="button" role="menuitem" onClick={logout} className="w-full rounded-[8px] px-[10px] py-[9px] text-left text-[14px] font-medium text-danger hover:bg-soft">
+            Log out
+          </button>
+        </div>
+      )}
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex h-[63px] w-full items-center justify-between rounded-[12px] border border-[#e3e0db] bg-[#fafaf8] px-[10px] py-[9px] text-left"
+      >
+        <span className="flex size-8 items-center justify-center rounded-full bg-[#2b2b2b] font-manrope text-[12px] font-semibold tracking-[0.12px] text-white">
+          {initials(me)}
+        </span>
+        <span className="w-[130px] font-manrope">
+          <span className="block truncate text-[14px] leading-6 font-semibold">{[me.firstName, me.lastName].filter(Boolean).join(' ') || 'Creator'}</span>
+          <span className="block truncate text-[11px] text-tertiary">{me.email ?? me.phone}</span>
+        </span>
+        <span className="flex w-4 flex-col gap-px">
+          <Icon src={caretDown} size={16} className="rotate-180" />
+          <Icon src={caretDown} size={16} />
+        </span>
+      </button>
+    </div>
+  )
+}
+
 export default function Sidebar() {
+  const me = useLoaderData() as User
   return (
     <aside className="sticky top-0 flex h-screen w-[266px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-white px-5 py-6">
       <div className="flex items-center gap-2">
@@ -81,9 +126,9 @@ export default function Sidebar() {
         <Caption>YOUR WEBSITE</Caption>
         <button type="button" className="flex h-14 w-[224px] items-center gap-[10px] rounded-[12px] border border-[#e3e0db] bg-[#fafaf8] px-[11px] text-left">
           <span className="flex size-8 items-center justify-center rounded-full bg-[#2b2b2b] font-manrope text-[12px] font-semibold tracking-[0.12px] text-white">
-            AK
+            {initials(me)}
           </span>
-          <span className="flex-1 font-manrope text-[13px] font-medium">creators.app/aanya</span>
+          <span className="flex-1 truncate font-manrope text-[13px] font-medium">creators.app/{me.username}</span>
           <Icon src={caretDown} size={16} className="-rotate-90" />
         </button>
       </div>
@@ -99,19 +144,7 @@ export default function Sidebar() {
 
       <div className="flex-1" />
 
-      <button type="button" className="flex h-[63px] items-center justify-between rounded-[12px] border border-[#e3e0db] bg-[#fafaf8] px-[10px] py-[9px] text-left">
-        <span className="flex size-8 items-center justify-center rounded-full bg-[#2b2b2b] font-manrope text-[12px] font-semibold tracking-[0.12px] text-white">
-          KD
-        </span>
-        <span className="w-[130px] font-manrope">
-          <span className="block text-[14px] leading-6 font-semibold">Karina Dang</span>
-          <span className="block truncate text-[11px] text-tertiary">karinadang.design@gmail.com</span>
-        </span>
-        <span className="flex w-4 flex-col gap-px">
-          <Icon src={caretDown} size={16} className="rotate-180" />
-          <Icon src={caretDown} size={16} />
-        </span>
-      </button>
+      <AccountMenu me={me} />
     </aside>
   )
 }
