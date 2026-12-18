@@ -19,6 +19,26 @@ npm test          # frontend + API tests
 npm run build
 ```
 
+## Reviewer walkthrough
+
+**1. Demo account (data loads itself).** Sign in with `aanya@example.com` / `Creator@123`. It already has requests and upcoming calls.
+
+<img src="docs/review/01-demo-login.png" width="49%"> <img src="docs/review/02-demo-bookings.png" width="49%">
+
+**2. Log out.** Click the account card at the bottom of the sidebar, then **Log out**.
+
+<img src="docs/review/03-logout.png" width="49%">
+
+**3. New account.** Sign in with any new email, create a password (8+ chars with a letter, a number and a symbol), then finish the profile (photo, name, username) and the website step.
+
+<img src="docs/review/04-new-account.png" width="49%"> <img src="docs/review/05-profile.png" width="49%">
+
+**4. Load sample data.** A new account has no bookings, so Bookings shows the intro. Click **Set up bookings** to load sample requests and calls (demo only, `DEMO_MODE=true`) and try accept, decline, details and availability.
+
+<img src="docs/review/06-empty-state.png" width="49%"> <img src="docs/review/07-sample-loaded.png" width="49%">
+
+To see the intro again, decline both requests and cancel all upcoming calls from the ⋯ menu. "Now" is frozen at Oct 5 2026 (`DEMO_NOW`) so the sample dates line up.
+
 ## Demo accounts
 
 | Flow | Use |
