@@ -31,3 +31,15 @@ export const AppleLogo = ({ size = 20 }: P) => (
     <path fill="#000" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8s2.3-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z" />
   </svg>
 )
+
+// Website preview icons.
+export const PaperPlane = ({ size = 16, className }: P) => svg(size, className, <path d="M21 3 3 10.5l7 3 3 7.5L21 3Zm-11 10.5L21 3" />)
+export const SealCheck = ({ size = 16, className }: P) =>
+  svg(size, className, <><path d="M12 2.5 14.4 4.3l3 .1.9 2.8 2.3 1.9-1 2.9 1 2.9-2.3 1.9-.9 2.8-3 .1L12 21.5l-2.4-1.8-3-.1-.9-2.8-2.3-1.9 1-2.9-1-2.9 2.3-1.9.9-2.8 3-.1Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>)
+export const CaretDown = ({ size = 16, className }: P) => svg(size, className, <path d="m6 9 6 6 6-6" />)
+export const PushPin = ({ size = 16, className }: P) => svg(size, className, <path d="M15 3l6 6-4 1-4 4 .5 4.5L4.5 9.5 9 10l4-4 2-3ZM3 21l5.5-5.5" />)
+export const Play = ({ size = 16, className }: P) => svg(size, className, <path d="M7 4.5v15l12-7.5Z" fill="currentColor" />)
+export const VideoCamera = ({ size = 16, className }: P) => svg(size, className, <path d="M3 6.5h12v11H3zM15 10.5l6-3.5v10l-6-3.5" />)
+export const Lock = ({ size = 16, className }: P) => svg(size, className, <path d="M5 10.5h14v10H5zM8 10.5V7a4 4 0 0 1 8 0v3.5" />)
+export const Sparkle = ({ size = 16, className }: P) => svg(size, className, <path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="currentColor" />)
+export const Lightning = ({ size = 16, className }: P) => svg(size, className, <path d="M13 2 4 14h7l-1 8 9-12h-7Z" fill="currentColor" />)
