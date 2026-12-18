@@ -4,6 +4,6 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // Same-origin /api in dev, like the Vercel rewrite in production, so the session cookie needs no CORS.
+  // Local dev: /api → :3001. Production uses VITE_API_URL on Render (see .env.example).
   server: { proxy: { '/api': 'http://localhost:3001' } },
 })

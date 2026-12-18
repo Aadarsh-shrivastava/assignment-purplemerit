@@ -1,5 +1,5 @@
-// Thin fetch wrapper for the Fastify API. Default base is same-origin /api (Vite dev proxy + Cloudflare _redirects).
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') || '/api'
+// Default /api uses the Vite dev proxy. Production (Cloudflare): set VITE_API_URL to your Render /api base.
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api'
 const crossOrigin = API_BASE.startsWith('http')
 export class ApiError extends Error {
   status: number

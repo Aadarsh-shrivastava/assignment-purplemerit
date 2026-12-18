@@ -42,13 +42,21 @@ export function setupAuth(app: FastifyInstance, db: DB) {
     const token = newToken()
     const maxAge = config.sessionDays * 86_400
     insertSession.run(sha256(token), userId, new Date(Date.now() + maxAge * 1000).toISOString())
-    reply.setCookie(COOKIE, token, { path: '/', httpOnly: true, sameSite: 'lax', secure: config.isProd, maxAge })
+    const crossSite = config.corsOrigin.length > 0
+    reply.setCookie(COOKIE, token, {
+      path: '/',
+      httpOnly: true,
+      sameSite: crossSite ? 'none' : 'lax',
+      secure: config.isProd || crossSite,
+      maxAge,
+    })
   })
 
   app.decorate('endSession', (req: FastifyRequest, reply: FastifyReply) => {
     const token = req.cookies[COOKIE]
     if (token) deleteSession.run(sha256(token))
-    reply.clearCookie(COOKIE, { path: '/' })
+    const crossSite = config.corsOrigin.length > 0
+    reply.clearCookie(COOKIE, { path: '/', sameSite: crossSite ? 'none' : 'lax', secure: config.isProd || crossSite })
   })
 
 }

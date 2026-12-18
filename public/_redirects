@@ -1,5 +1,0 @@
-# Proxy API to Render (same-origin cookies). Update the host if your Render URL changes.
-/api/*  https://assignment-purplemerit-3xsg.onrender.com/api/:splat  200
-
-# React Router SPA
-/*  /index.html  200

@@ -1,5 +1,7 @@
 import cookie from '@fastify/cookie'
+import cors from '@fastify/cors'
 import rateLimit from '@fastify/rate-limit'
+import { config } from './config.ts'
 import Fastify, { type FastifyError } from 'fastify'
 import { openDb } from './db/index.ts'
 import { seedDemo } from './db/seed.ts'
@@ -20,6 +22,9 @@ export async function buildApp({ databasePath, logger = true }: { databasePath: 
   app.addHook('onClose', async () => db.close())
 
   await app.register(cookie)
+  if (config.corsOrigin.length) {
+    await app.register(cors, { origin: config.corsOrigin, credentials: true })
+  }
   await app.register(rateLimit, { max: 120, timeWindow: '1 minute' })
   setupAuth(app, db)
 
