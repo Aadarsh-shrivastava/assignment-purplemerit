@@ -21,14 +21,11 @@ const onboarded = async () => {
   if (!me) return redirect('/login')
   return me.onboarded ? me : redirect('/onboarding/profile')
 }
-const signedOut = async () => {
-  const me = await getMe()
-  return me ? redirect(me.onboarded ? '/bookings' : '/onboarding/profile') : null
-}
 
 const router = createBrowserRouter([
   { path: '/', element: <LandingPage /> },
-  { path: '/login', element: <LoginPage />, loader: signedOut },
+  // Always show the sign-in modal, even with a live session: signing in again just replaces it.
+  { path: '/login', element: <LoginPage /> },
   { path: '/onboarding/profile', element: <ProfilePage />, loader: signedIn },
   { path: '/onboarding/website', element: <WebsitePage />, loader: signedIn },
   {
