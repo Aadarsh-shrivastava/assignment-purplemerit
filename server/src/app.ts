@@ -21,10 +21,10 @@ export async function buildApp({ databasePath, logger = true }: { databasePath: 
   await seedDemo(db)
   app.addHook('onClose', async () => db.close())
 
-  await app.register(cookie)
   if (config.corsOrigin.length) {
     await app.register(cors, { origin: config.corsOrigin, credentials: true })
   }
+  await app.register(cookie)
   await app.register(rateLimit, { max: 120, timeWindow: '1 minute' })
   setupAuth(app, db)
 
