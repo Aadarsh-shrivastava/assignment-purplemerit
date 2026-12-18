@@ -29,3 +29,6 @@ design/
 # Raw design assets and Figma metadata exports (local only)
 /assets/
 /bulkmeta--*.json
+
+# Local walkthrough screenshots
+screenshots/

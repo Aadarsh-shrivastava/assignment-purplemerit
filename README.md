@@ -19,12 +19,32 @@ npm test          # frontend + API tests
 npm run build
 ```
 
+## Reviewer walkthrough
+
+**1. Demo account (data loads itself).** Sign in with `aanya@example.com` / `Creator@123`. It already has requests and upcoming calls.
+
+<img src="docs/review/01-demo-login.png" width="49%"> <img src="docs/review/02-demo-bookings.png" width="49%">
+
+**2. Log out.** Click the account card at the bottom of the sidebar, then **Log out**.
+
+<img src="docs/review/03-logout.png" width="49%">
+
+**3. New account.** Sign in with any new email, create a password (8+ chars with a letter, a number and a symbol), then finish the profile (photo, name, username) and the website step.
+
+<img src="docs/review/04-new-account.png" width="49%"> <img src="docs/review/05-profile.png" width="49%">
+
+**4. Load sample data.** A new account has no bookings, so Bookings shows the intro. Click **Set up bookings** to load sample requests and calls (demo only, `DEMO_MODE=true`) and try accept, decline, details and availability.
+
+<img src="docs/review/06-empty-state.png" width="49%"> <img src="docs/review/07-sample-loaded.png" width="49%">
+
+To see the intro again, decline both requests and cancel all upcoming calls from the ⋯ menu. "Now" is frozen at Oct 5 2026 (`DEMO_NOW`) so the sample dates line up.
+
 ## Demo accounts
 
 | Flow | Use |
 | --- | --- |
 | Existing account | `aanya@example.com` / `Creator@123` |
-| New account | any other email, password with 8+ chars, a letter, a number and a symbol |
+| New account | any other email, password with 8+ chars, a letter, a number and a symbol — starts empty; **Set up bookings** on the Bookings intro loads sample requests and calls (`DEMO_MODE=true`) |
 | Phone | any Indian mobile number, code `123456` (`OTP_DEMO_CODE`) |
 | Taken usernames | `aanya`, `maya`, `creator` |
 
@@ -51,6 +71,7 @@ All errors use one shape: `{ "error": { "code", "message", "details?" } }`. Sess
 | POST | `/api/bookings/:id/accept` | 409 if not pending or the slot is taken |
 | POST | `/api/bookings/:id/decline` | `{ reason, message?, sendLink }` |
 | POST | `/api/bookings/cancel-upcoming` | → `{ cancelled }` |
+| POST | `/api/bookings/sample` | demo only: loads sample bookings into an empty account → 201; 409 if it has bookings |
 | GET/PUT | `/api/availability` | weekly hours, unavailable days, rules, time zone |
 
 ```
@@ -64,6 +85,12 @@ server/src/
   modules/<feature>/   routes + schemas per feature (auth, users, bookings, availability)
 ```
 
+## Design notes
+
+- Colours live as theme tokens in `src/index.css`. Surfaces use the warm `soft` (`#f3f2f0`) and borders the warm `line` (`#e6e3de`); change them there, not per component.
+- Website colour swatches are Purple `#592eff`, Charcoal `#000100`, Orange `#ff4d00`, Red `#e9281f`. The API only accepts these (`users.routes.ts`); an old saved colour falls back to Purple in the picker.
+- `screenshots/` is git-ignored; it holds local walkthrough captures for side-by-side checks against Figma.
+
 ## Deploy
 
 - **API:** Render, from `render.yaml`. On the free plan the SQLite file resets on redeploy and the demo data is re-seeded. Add a disk for durable data.
@@ -72,6 +99,6 @@ server/src/
 ## Routes
 
 - `/` landing → `/login` (email or phone, password, reset, OTP) → `/onboarding/profile` → `/onboarding/website`
-- `/bookings` — requests, upcoming calls, request side panel, decline flow (signed-in only)
+- `/bookings` — requests, upcoming calls, request side panel, decline flow (signed-in only); with no requests and no calls it shows the first-run intro (hero + get-started steps)
 - `/bookings/availability` — weekly hours, copy hours, unavailable days, booking rules, unsaved-changes guard
 - `/bookings?call=soon` / `?call=live` — demo the time-based "join call" states and notifications

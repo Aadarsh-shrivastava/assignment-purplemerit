@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { config } from '../../config.ts'
 import { tx, type DB } from '../../db/index.ts'
-import { DEMO, seedCreator } from '../../db/seed.ts'
+import { DEMO } from '../../db/seed.ts'
 import { HttpError, badRequest, conflict } from '../../lib/errors.ts'
 import { hashPassword, isStrongPassword, randomCode, sha256, verifyPassword } from '../../lib/crypto.ts'
 import { toPublicUser, usersService } from '../users/users.service.ts'
@@ -28,9 +28,7 @@ export default async function authRoutes(app: FastifyInstance, { db }: { db: DB 
       const { lastInsertRowid } = db
         .prepare('INSERT INTO users (email, phone, password_hash) VALUES (?, ?, ?)')
         .run(fields.email ?? null, fields.phone ?? null, fields.passwordHash ?? null)
-      const id = Number(lastInsertRowid)
-      seedCreator(db, id)
-      return users.byId(id)!
+      return users.byId(Number(lastInsertRowid))!
     })
 
   // Decides the next screen: password (existing) or create-password (new).

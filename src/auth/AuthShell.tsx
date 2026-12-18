@@ -6,38 +6,38 @@ import { Warning } from './icons'
 export function LandingBackdrop({ interactive = false }: { interactive?: boolean }) {
   return (
     <div className="min-h-screen bg-white text-[#9a9aa3]" aria-hidden={!interactive}>
-      <nav className="flex h-[65px] items-center justify-between border-b border-[#f0f0f0] px-6">
-        <span className="h-6 w-[110px] rounded bg-[#ededed]" />
-        <span className="flex gap-8 text-[14px]">
+      <nav className="flex h-[65px] items-center justify-between bg-[#f5f5f5] px-6 font-inter text-[14px] leading-[17px]">
+        <span className="h-6 w-[110px] bg-[#bfbfbf]" />
+        <span className="flex items-center gap-8 bg-white text-[#737373]">
           <span>Nav 1</span>
           <span>Nav 2</span>
           <span>Nav 3</span>
           <span>Nav 4</span>
         </span>
         {interactive ? (
-          <span className="flex items-center gap-6 text-[14px]">
+          <span className="flex items-center gap-6 text-[#000100]">
             <Link to="/login" className="hover:text-ink">
               Sign In
             </Link>
-            <Link to="/login" className="rounded-[6px] bg-ink px-4 py-2 leading-[17px] text-white hover:bg-body">
+            <Link to="/login" className="rounded-[4px] bg-[#1e1e1e] px-4 py-2 text-white hover:bg-body">
               Join as a Creator
             </Link>
           </span>
         ) : (
-          <span className="flex items-center gap-6 text-[14px]">
+          <span className="flex items-center gap-6 text-[#000100]">
             <span>Sign In</span>
-            <span className="rounded-[6px] bg-ink px-4 py-2 leading-[17px] text-white">Join as a Creator</span>
+            <span className="rounded-[4px] bg-[#1e1e1e] px-4 py-2 text-white">Join as a Creator</span>
           </span>
         )}
       </nav>
       <section className="flex flex-col items-center px-6 pt-24 text-center">
         <p className="text-[12px] leading-[15px] tracking-[1px]">PLACEHOLDER EYEBROW TEXT</p>
-        <h1 className="mt-5 max-w-[760px] text-[48px] leading-[58px] font-semibold text-ink">Lo-Fi Dummy Headline Goes Here</h1>
+        <h1 className="mt-5 max-w-[760px] font-inter text-[48px] leading-[58px] font-bold text-[#333333]">Lo-Fi Dummy Headline Goes Here</h1>
         <p className="mt-5 max-w-[560px] text-[16px] leading-[22px]">
           Placeholder supporting copy for the dummy landing page. This text stands in for real messaging until content is finalized.
         </p>
         <div className="mt-5 flex items-start gap-3 text-[14px] leading-[17px]">
-          <span className="rounded-[6px] bg-[#d9d9d9] px-6 py-3">Get Started</span>
+          <span className="rounded-[4px] bg-[#4d4d4d] px-6 py-3 font-inter text-white">Get Started</span>
           <span className="rounded-[6px] border border-[#d9d9d9] px-6 py-3">Learn More</span>
         </div>
         <div className="mt-5 flex h-[460px] w-full max-w-[1000px] items-center justify-center bg-[#eeeeee] text-[14px]">IMAGE PLACEHOLDER</div>
@@ -80,7 +80,7 @@ export function AuthShell({
         <div className={`flex min-h-full justify-center p-6 ${top === null ? 'items-center' : 'items-start'}`} style={top === null ? undefined : { paddingTop: top }}>
           <main
             ref={card}
-            className="w-full border border-line bg-white shadow-[0_8px_24px_#0000001a]"
+            className="w-full border border-line bg-white shadow-[0_4px_12px_#00000014]"
             style={{ maxWidth: width, borderRadius: radius }}
           >
             {children}
@@ -107,7 +107,7 @@ export function PrimaryButton({ children, className = '', ...props }: React.Butt
   return (
     <button
       type="submit"
-      className={`h-12 w-full rounded-[8px] bg-ink text-[16px] font-semibold text-white disabled:bg-[#e5e5e8] disabled:text-[#a6a6ad] ${className}`}
+      className={`h-12 w-full rounded-[8px] bg-ink text-[16px] font-semibold text-white disabled:bg-[#e6e6e8] disabled:text-[#a6a6ad] ${className}`}
       {...props}
     >
       {children}

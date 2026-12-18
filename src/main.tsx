@@ -22,10 +22,15 @@ const onboarded = async () => {
   return me.onboarded ? me : redirect('/onboarding/profile')
 }
 
+// Landing and sign-in are for signed-out users; a live session goes straight to the app.
+const signedOut = async () => {
+  const me = await getMe()
+  return me ? redirect(me.onboarded ? '/bookings' : '/onboarding/profile') : null
+}
+
 const router = createBrowserRouter([
-  { path: '/', element: <LandingPage /> },
-  // Always show the sign-in modal, even with a live session: signing in again just replaces it.
-  { path: '/login', element: <LoginPage /> },
+  { path: '/', element: <LandingPage />, loader: signedOut },
+  { path: '/login', element: <LoginPage />, loader: signedOut },
   { path: '/onboarding/profile', element: <ProfilePage />, loader: signedIn },
   { path: '/onboarding/website', element: <WebsitePage />, loader: signedIn },
   {

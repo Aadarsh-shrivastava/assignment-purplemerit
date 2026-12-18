@@ -98,4 +98,5 @@ export const bookingsApi = {
   accept: (id: string) => request('POST', `/bookings/${id}/accept`),
   decline: (id: string, body: { reason: string; message?: string; sendLink: boolean }) => request('POST', `/bookings/${id}/decline`, body),
   cancelUpcoming: () => request<{ cancelled: number }>('POST', '/bookings/cancel-upcoming'),
+  loadSample: () => request<void>('POST', '/bookings/sample'),
 }

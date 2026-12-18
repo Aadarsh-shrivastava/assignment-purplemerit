@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   last_name     TEXT,
   username      TEXT UNIQUE COLLATE NOCASE,
   avatar_id     TEXT,
-  site_color    TEXT NOT NULL DEFAULT '#5b2eff',
+  site_color    TEXT NOT NULL DEFAULT '#592eff',
   site_font     TEXT NOT NULL DEFAULT 'Geist',
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   CHECK (email IS NOT NULL OR phone IS NOT NULL)

@@ -44,7 +44,7 @@ export default async function usersRoutes(app: FastifyInstance, { db }: { db: DB
               required: ['color', 'font'],
               additionalProperties: false,
               properties: {
-                color: { enum: ['#5b2eff', '#2e2d34', '#f06a1d', '#e0393e'] },
+                color: { enum: ['#592eff', '#000100', '#ff4d00', '#e9281f'] },
                 font: { enum: ['Geist', 'Figtree', 'DM Sans', 'Urbanist'] },
               },
             },

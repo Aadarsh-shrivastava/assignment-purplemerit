@@ -32,7 +32,7 @@ const BOOKINGS = [
   ['confirmed', 'Video', 30, 5000, '2026-10-22T14:00', null, 'Mamaearth', '@mamaearth', null, null, 0, 'Brand intro call.'],
 ] as const
 
-// shortcut: every new creator gets sample bookings + hours so the dashboard isn't empty in the demo; drop once real fans book.
+// Sample bookings + hours: the demo creator gets them on first boot; other creators load them from the empty state (DEMO_MODE only).
 export function seedCreator(db: DB, userId: number) {
   const insert = db.prepare(`INSERT INTO bookings
     (creator_id, status, kind, minutes, price, starts_at, expires_at, fan_name, fan_handle, fan_avatar, fan_since, fan_prior_calls, message)
