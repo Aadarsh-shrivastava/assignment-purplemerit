@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLoaderData } from 'react-router-dom'
+import arrowUpRight from '../../assets/icons/arrow-up-right.svg'
 import broadcast from '../../assets/icons/broadcast.svg'
 import calendarBtn from '../../assets/icons/calendar-btn.svg'
 import calendarMeta from '../../assets/icons/calendar-meta.svg'
@@ -8,6 +9,7 @@ import caretRight from '../../assets/icons/caret-right.svg'
 import clockConflict from '../../assets/icons/clock-conflict.svg'
 import clockRow from '../../assets/icons/clock-row.svg'
 import clockWarn from '../../assets/icons/clock-warn.svg'
+import handshake from '../../assets/icons/handshake.svg'
 import phoneChip from '../../assets/icons/phone-chip.svg'
 import phoneRow from '../../assets/icons/phone-row.svg'
 import sparkle from '../../assets/icons/sparkle.svg'
@@ -218,6 +220,95 @@ function NextCallCard({ u }: { u: Upcoming }) {
   )
 }
 
+// First-run state: no requests and no calls yet.
+function EmptyState() {
+  const steps = [
+    { n: 1, title: 'Set your hours', desc: 'Pick the days and times people can book you.', cta: true },
+    { n: 2, title: 'Let AI take brand calls', desc: 'Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.', optional: true },
+  ]
+  return (
+    <div className="flex max-w-[1174px] flex-col gap-5 px-10 pt-10 pb-12">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-[28px] leading-9 font-semibold text-ink">Bookings</h1>
+        <p className="text-[14px] leading-[18px] text-muted">Get booked for 1:1 calls by fans and brands.</p>
+      </header>
+
+      <section className="flex items-center gap-10 overflow-hidden rounded-[24px] bg-ink px-14 py-[52px]">
+        <div className="flex flex-1 flex-col items-start gap-[18px]">
+          <p className="text-[12px] leading-4 font-semibold tracking-[2px] text-[#aaa8b4]">BOOKINGS · 1:1 CALLS</p>
+          <h2 className="whitespace-nowrap text-[38px] leading-[46px] font-semibold text-white">
+            Get paid for your time,
+            <br />
+            and let brands come to you.
+          </h2>
+          <p className="max-w-[520px] text-[16px] leading-[25px] text-night-text">
+            Fans book paid video or voice calls with you, and brands reach out for collabs. You approve every request.
+          </p>
+          <Link to="/bookings/availability" className="flex items-center gap-2 rounded-[12px] bg-white px-[22px] py-[14px] text-[15px] leading-5 font-semibold text-ink">
+            Set up bookings
+            <Icon src={arrowUpRight} size={16} className="brightness-0" />
+          </Link>
+          <p className="text-[13px] leading-[17px] text-[#9695a0]">Takes about 3 minutes. Nothing goes live until you share your link.</p>
+        </div>
+
+        <div className="relative h-[300px] w-[360px] shrink-0" aria-hidden>
+          <span className="absolute -top-[60px] left-5 size-[420px] rounded-full border-[1.5px] border-white/[0.07]" />
+          <span className="absolute top-0 left-20 size-[300px] rounded-full border-[1.5px] border-white/[0.09]" />
+          <span className="absolute top-[60px] left-[140px] size-[180px] rounded-full border-[1.5px] border-white/[0.12]" />
+          <div className="absolute top-[70px] left-[34px] flex w-[260px] rotate-3 flex-col gap-[10px] rounded-[14px] bg-white p-4 shadow-[0_8px_24px_#00000040]">
+            <div className="flex items-center gap-2">
+              <span className="flex size-6 items-center justify-center rounded-full bg-soft text-[9px] font-semibold text-body">P</span>
+              <span className="flex flex-1 flex-col gap-px">
+                <span className="text-[13px] leading-[17px] font-semibold text-ink">Priya Sharma</span>
+                <span className="text-[11px] leading-[14px] text-muted">Video · 30 min · Thu 4:00 PM</span>
+              </span>
+              <span className="text-[13px] leading-[17px] font-semibold text-ink">₹1,500</span>
+            </div>
+            <div className="flex gap-[6px] text-[13px] leading-[17px] font-semibold">
+              <span className="flex-1 rounded-[10px] border border-line py-2 text-center text-ink">Decline</span>
+              <span className="flex-1 rounded-[10px] bg-ink py-2 text-center text-white">Accept</span>
+            </div>
+          </div>
+          <span className="absolute top-[210px] left-[150px] flex items-center gap-[6px] rounded-full bg-white px-[10px] py-[6px] text-[11px] leading-[14px] font-semibold text-ink shadow-[0_8px_24px_#00000033]">
+            <Icon src={handshake} size={12} className="brightness-0" />
+            Nike wants a collab call
+          </span>
+        </div>
+      </section>
+
+      <section className="flex flex-col rounded-[20px] border border-line">
+        <div className="flex items-center gap-[10px] px-7 py-[18px]">
+          <p className="flex-1 text-[12px] leading-4 font-semibold tracking-[1.6px] text-muted">GET STARTED · 2 STEPS</p>
+          <span className="flex gap-1">
+            {steps.map((s) => (
+              <span key={s.n} className="h-1 w-7 rounded-[2px] bg-line" />
+            ))}
+          </span>
+          <span className="text-[12px] leading-4 font-medium text-muted">0 of 2 done</span>
+        </div>
+        <div className="flex">
+          {steps.map((s) => (
+            <div key={s.n} className="flex flex-1 flex-col items-start gap-[10px] px-7 pt-6 pb-7">
+              <span className="flex size-[30px] items-center justify-center rounded-[8px] bg-soft text-[13px] leading-[17px] font-semibold text-body">{s.n}</span>
+              <span className="flex items-center gap-2">
+                <span className="text-[17px] leading-[22px] font-semibold text-ink">{s.title}</span>
+                {s.optional && <span className="rounded-full bg-soft px-[10px] py-1 text-[11px] leading-[14px] font-medium text-body">Optional</span>}
+              </span>
+              <p className="text-[14px] leading-[21px] text-muted">{s.desc}</p>
+              {s.cta && (
+                <Link to="/bookings/availability" className="mt-1 flex items-center gap-2 rounded-[10px] bg-ink px-[14px] py-2 text-[13px] leading-[17px] font-semibold text-white">
+                  <Icon src={calendarBtn} size={14} className="invert" />
+                  Set up availability
+                </Link>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
 const UNDO_MS = 5000
 
 type Panel = { type: 'request'; item: Request } | { type: 'upcoming'; item: Upcoming }
@@ -266,6 +357,8 @@ export default function BookingsPage() {
   }
 
   const next = upcoming.find((u) => u.isToday)
+
+  if (!requests.length && !upcoming.length && !panel && !declining) return <EmptyState />
 
   return (
     <div className="flex max-w-[1180px] flex-col gap-8 px-10 pt-8 pb-12">
