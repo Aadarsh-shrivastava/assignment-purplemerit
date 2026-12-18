@@ -1,6 +1,12 @@
 // Default /api uses the Vite dev proxy. Production (Cloudflare): set VITE_API_URL to your Render /api base.
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api'
 const crossOrigin = API_BASE.startsWith('http')
+
+/** Turn `/api/…` paths into absolute Render URLs for `<img src>` (fetch uses API_BASE; img does not). */
+export function resolveApiUrl(path: string) {
+  if (!path.startsWith('/api/') || !API_BASE.startsWith('http')) return path
+  return `${API_BASE}${path.slice(4)}`
+}
 export class ApiError extends Error {
   status: number
   code: string

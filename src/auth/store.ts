@@ -1,4 +1,4 @@
-import { ApiError, request } from '../lib/api'
+import { ApiError, request, resolveApiUrl } from '../lib/api'
 
 export type User = {
   id: number
@@ -13,7 +13,8 @@ export type User = {
 }
 
 type UserRes = { user: User }
-const user = (p: Promise<UserRes>) => p.then((r) => r.user)
+const user = (p: Promise<UserRes>) =>
+  p.then((r) => ({ ...r.user, avatarUrl: r.user.avatarUrl ? resolveApiUrl(r.user.avatarUrl) : null }))
 
 export const api = {
   emailExists: (email: string) => request<{ exists: boolean }>('POST', '/auth/lookup', { email: email.trim() }).then((r) => r.exists),
@@ -29,7 +30,8 @@ export const api = {
     const q = new URLSearchParams({ ...(firstName && { firstName }), ...(lastName && { lastName }) })
     return request<{ available: boolean; suggestions: string[] }>('GET', `/usernames/${encodeURIComponent(username)}?${q}`)
   },
-  uploadAvatar: (image: Blob) => request<{ avatarUrl: string }>('PUT', '/me/avatar', image).then((r) => r.avatarUrl),
+  uploadAvatar: (image: Blob) =>
+    request<{ avatarUrl: string }>('PUT', '/me/avatar', image).then((r) => resolveApiUrl(r.avatarUrl)),
 }
 
 // null when signed out; other errors propagate to the route's error boundary.
