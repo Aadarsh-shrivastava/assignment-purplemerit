@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Navigate, RouterProvider, createBrowserRouter, redirect } from 'react-router-dom'
+import { Navigate, Outlet, RouterProvider, createBrowserRouter, redirect, useNavigation } from 'react-router-dom'
 import { availabilityApi } from './api/availability'
 import { bookingsApi } from './api/bookings'
-import { LandingPage } from './auth/AuthShell'
+import { ApiWakingUp, LandingPage } from './auth/AuthShell'
 import { getMe } from './auth/store'
 import AppLayout from './components/AppLayout'
 import './index.css'
@@ -28,7 +28,16 @@ const signedOut = async () => {
   return me ? redirect(me.onboarded ? '/bookings' : '/onboarding/profile') : null
 }
 
+function RootLayout() {
+  const { state } = useNavigation()
+  if (state === 'loading') return <ApiWakingUp />
+  return <Outlet />
+}
+
 const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
   { path: '/', element: <LandingPage />, loader: signedOut },
   { path: '/login', element: <LoginPage />, loader: signedOut },
   { path: '/onboarding/profile', element: <ProfilePage />, loader: signedIn },
@@ -56,6 +65,8 @@ const router = createBrowserRouter([
       // shortcut: screens not in the Figma file get a placeholder until they're designed.
       { path: '/:section', element: <ComingSoon /> },
       { path: '*', element: <Navigate to="/bookings" replace /> },
+    ],
+  },
     ],
   },
 ])

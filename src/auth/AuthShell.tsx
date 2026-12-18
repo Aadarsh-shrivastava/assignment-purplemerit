@@ -48,6 +48,17 @@ export function LandingBackdrop({ interactive = false }: { interactive?: boolean
 
 export const LandingPage = () => <LandingBackdrop interactive />
 
+export function ApiWakingUp() {
+  return (
+    <div className="relative">
+      <LandingBackdrop />
+      <p className="fixed inset-x-0 bottom-10 px-6 text-center font-inter text-[14px] leading-5 text-ink">
+        Waking up the demo API… first visit on free hosting can take up to a minute.
+      </p>
+    </div>
+  )
+}
+
 // Auth modal over the landing page, which sits 24px higher than on its own (as in every auth frame).
 // Every step uses the same blur, so switching modals never changes the background.
 // The card is centred when `anchor` changes (a new step), then keeps its top fixed so errors grow it downward, like the design.
