@@ -221,7 +221,8 @@ function NextCallCard({ u }: { u: Upcoming }) {
 }
 
 // First-run state: no requests and no calls yet.
-function EmptyState() {
+function EmptyState({ onLoadSample }: { onLoadSample: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
   const steps = [
     { n: 1, title: 'Set your hours', desc: 'Pick the days and times people can book you.', cta: true },
     { n: 2, title: 'Let AI take brand calls', desc: 'Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.', optional: true },
@@ -244,11 +245,16 @@ function EmptyState() {
           <p className="max-w-[520px] text-[16px] leading-[25px] text-night-text">
             Fans book paid video or voice calls with you, and brands reach out for collabs. You approve every request.
           </p>
-          <Link to="/bookings/availability" className="flex items-center gap-2 rounded-[12px] bg-white px-[22px] py-[14px] text-[15px] leading-5 font-semibold text-ink">
-            Set up bookings
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => (setBusy(true), onLoadSample().finally(() => setBusy(false)))}
+            className="flex items-center gap-2 rounded-[12px] bg-white px-[22px] py-[14px] text-[15px] leading-5 font-semibold text-ink disabled:opacity-70"
+          >
+            {busy ? 'Loading…' : 'Set up bookings'}
             <Icon src={arrowUpRight} size={16} className="brightness-0" />
-          </Link>
-          <p className="text-[13px] leading-[17px] text-[#9695a0]">Takes about 3 minutes. Nothing goes live until you share your link.</p>
+          </button>
+          <p className="text-[13px] leading-[17px] text-[#9695a0]">Demo: loads sample requests and calls so you can try the flow.</p>
         </div>
 
         <div className="relative h-[300px] w-[360px] shrink-0" aria-hidden>
@@ -358,7 +364,18 @@ export default function BookingsPage() {
 
   const next = upcoming.find((u) => u.isToday)
 
-  if (!requests.length && !upcoming.length && !panel && !declining) return <EmptyState />
+  const loadSample = async () => {
+    try {
+      await bookingsApi.loadSample()
+      const [r, u] = await Promise.all([bookingsApi.pending(), bookingsApi.upcoming()])
+      setRequests(r)
+      setUpcoming(u)
+    } catch (err) {
+      toast({ text: (err as Error).message })
+    }
+  }
+
+  if (!requests.length && !upcoming.length && !panel && !declining) return <EmptyState onLoadSample={loadSample} />
 
   return (
     <div className="flex max-w-[1180px] flex-col gap-8 px-10 pt-8 pb-12">

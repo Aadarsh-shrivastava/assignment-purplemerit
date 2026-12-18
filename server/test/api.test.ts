@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify'
 
 process.env.OTP_DEMO_CODE = '123456'
 process.env.DEMO_NOW = '2026-10-05T13:45:00+05:30'
+process.env.DEMO_MODE = 'true'
 const { buildApp } = await import('../src/app.ts')
 
 let app: FastifyInstance
@@ -68,6 +69,14 @@ test('bookings: list, accept, decline', async () => {
   const declined = await call('POST', `/api/bookings/${pending[1].id}/decline`, { reason: 'Other', sendLink: true }, cookie)
   assert.equal(declined.json().booking.status, 'declined')
   assert.equal((await call('GET', '/api/bookings?status=pending', undefined, cookie)).json().bookings.length, 0)
+})
+
+test('new accounts start empty and can load the sample bookings once', async () => {
+  const cookie = sid(await call('POST', '/api/auth/signup', { email: 'fresh@example.com', password: 'Str0ng!pass' }))
+  assert.equal((await call('GET', '/api/bookings?status=pending', undefined, cookie)).json().bookings.length, 0)
+  assert.equal((await call('POST', '/api/bookings/sample', {}, cookie)).statusCode, 201)
+  assert.equal((await call('GET', '/api/bookings?status=pending', undefined, cookie)).json().bookings.length, 2)
+  assert.equal((await call('POST', '/api/bookings/sample', {}, cookie)).statusCode, 409)
 })
 
 test('availability rejects overlapping blocks and saves valid data', async () => {

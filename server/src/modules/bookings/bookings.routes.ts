@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
-import { now } from '../../config.ts'
+import { config, now } from '../../config.ts'
 import type { DB } from '../../db/index.ts'
+import { seedCreator } from '../../db/seed.ts'
 import { conflict, notFound } from '../../lib/errors.ts'
 
 type Row = {
@@ -132,4 +133,14 @@ export default async function bookingsRoutes(app: FastifyInstance, { db }: { db:
       .run(req.userId!, now().toISOString())
     return { cancelled: Number(changes) }
   })
+
+  // Demo only: fills an empty account with the sample requests and calls so the flows can be tried.
+  if (config.demoMode) {
+    app.post('/sample', async (req, reply) => {
+      const live = db.prepare(`SELECT 1 FROM bookings WHERE creator_id = ? AND status IN ('pending', 'confirmed')`).get(req.userId!)
+      if (live) throw conflict('HAS_BOOKINGS', 'You already have bookings.')
+      seedCreator(db, req.userId!)
+      return reply.status(201).send()
+    })
+  }
 }

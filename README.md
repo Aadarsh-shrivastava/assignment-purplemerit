@@ -24,7 +24,7 @@ npm run build
 | Flow | Use |
 | --- | --- |
 | Existing account | `aanya@example.com` / `Creator@123` |
-| New account | any other email, password with 8+ chars, a letter, a number and a symbol |
+| New account | any other email, password with 8+ chars, a letter, a number and a symbol — starts empty; **Set up bookings** on the Bookings intro loads sample requests and calls (`DEMO_MODE=true`) |
 | Phone | any Indian mobile number, code `123456` (`OTP_DEMO_CODE`) |
 | Taken usernames | `aanya`, `maya`, `creator` |
 
@@ -51,6 +51,7 @@ All errors use one shape: `{ "error": { "code", "message", "details?" } }`. Sess
 | POST | `/api/bookings/:id/accept` | 409 if not pending or the slot is taken |
 | POST | `/api/bookings/:id/decline` | `{ reason, message?, sendLink }` |
 | POST | `/api/bookings/cancel-upcoming` | → `{ cancelled }` |
+| POST | `/api/bookings/sample` | demo only: loads sample bookings into an empty account → 201; 409 if it has bookings |
 | GET/PUT | `/api/availability` | weekly hours, unavailable days, rules, time zone |
 
 ```
