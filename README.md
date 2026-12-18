@@ -64,6 +64,12 @@ server/src/
   modules/<feature>/   routes + schemas per feature (auth, users, bookings, availability)
 ```
 
+## Design notes
+
+- Colours live as theme tokens in `src/index.css`. Surfaces use the warm `soft` (`#f3f2f0`) and borders the warm `line` (`#e6e3de`); change them there, not per component.
+- Website colour swatches are Purple `#592eff`, Charcoal `#000100`, Orange `#ff4d00`, Red `#e9281f`. The API only accepts these (`users.routes.ts`); an old saved colour falls back to Purple in the picker.
+- `screenshots/` is git-ignored; it holds local walkthrough captures for side-by-side checks against Figma.
+
 ## Deploy
 
 - **API:** Render, from `render.yaml`. On the free plan the SQLite file resets on redeploy and the demo data is re-seeded. Add a disk for durable data.
@@ -72,6 +78,6 @@ server/src/
 ## Routes
 
 - `/` landing → `/login` (email or phone, password, reset, OTP) → `/onboarding/profile` → `/onboarding/website`
-- `/bookings` — requests, upcoming calls, request side panel, decline flow (signed-in only)
+- `/bookings` — requests, upcoming calls, request side panel, decline flow (signed-in only); with no requests and no calls it shows the first-run intro (hero + get-started steps)
 - `/bookings/availability` — weekly hours, copy hours, unavailable days, booking rules, unsaved-changes guard
 - `/bookings?call=soon` / `?call=live` — demo the time-based "join call" states and notifications
