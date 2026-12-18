@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://creators-app-api.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://assignment-purplemerit-3xsg.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

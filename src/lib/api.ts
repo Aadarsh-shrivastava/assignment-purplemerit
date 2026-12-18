@@ -1,4 +1,6 @@
-// Thin fetch wrapper for the Fastify API. Same-origin (/api is proxied), so the session cookie just rides along.
+// Thin fetch wrapper for the Fastify API. Default base is same-origin /api (Vite dev proxy + Cloudflare _redirects).
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') || '/api'
+const crossOrigin = API_BASE.startsWith('http')
 export class ApiError extends Error {
   status: number
   code: string
@@ -16,9 +18,9 @@ export async function request<T = void>(method: string, path: string, body?: unk
   const isBlob = body instanceof Blob
   let res: Response
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${API_BASE}${path}`, {
       method,
-      credentials: 'same-origin',
+      credentials: crossOrigin ? 'include' : 'same-origin',
       headers: body === undefined ? undefined : { 'Content-Type': isBlob ? body.type : 'application/json' },
       body: body === undefined ? undefined : isBlob ? body : JSON.stringify(body),
     })
