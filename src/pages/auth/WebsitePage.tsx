@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useLoaderData, useNavigate } from 'react-router-dom'
 import { ImageIcon } from '../../auth/icons'
 import { api, type User } from '../../auth/store'
+import heroImage from '../../assets/website/hero.png'
+import eventImage from '../../assets/website/upcoming-event.png'
 
 const COLORS = [
   { name: 'Purple', value: '#5b2eff' },
@@ -63,7 +65,7 @@ export default function WebsitePage() {
             <div className="mt-6 flex gap-4" role="radiogroup" aria-label="Color">
               {COLORS.map((c) => (
                 <button key={c.name} type="button" role="radio" aria-checked={color === c.value} onClick={() => setColor(c.value)} className="flex w-12 flex-col items-center gap-[6px]">
-                  <span className={`size-12 rounded-[10px] ${color === c.value ? 'ring-2 ring-ink ring-offset-2' : ''}`} style={{ background: c.value }} />
+                  <span className={`size-12 rounded-full ${color === c.value ? 'ring-2 ring-ink ring-offset-2' : ''}`} style={{ background: c.value }} />
                   <span className="text-[11px] text-muted">{c.name}</span>
                 </button>
               ))}
@@ -136,7 +138,7 @@ function BrowserPreview({ color, font, name, handle, avatar }: { color: string; 
 
         <div className="flex gap-3 px-11 py-4">
           <aside className="w-[211px] shrink-0">
-            <div className="h-[220px] rounded-[10px] bg-[linear-gradient(160deg,#ece7df,#d8d2c8)]" />
+            <img src={heroImage} alt="" className="h-[220px] w-full rounded-[10px] object-cover" />
             <div className="-mt-7 flex flex-col items-center px-3 text-center">
               {avatar ? (
                 <img src={avatar} alt="" className="size-[59px] rounded-full border-2 border-white object-cover" />
@@ -193,14 +195,7 @@ function BrowserPreview({ color, font, name, handle, avatar }: { color: string; 
           </main>
 
           <aside className="w-[165px] shrink-0 pt-3">
-            <div className="rounded-[10px] border border-line p-3">
-              <p className="text-[7px] font-semibold tracking-[0.5px] text-subtle">UPCOMING EVENT</p>
-              <p className="mt-1 text-[10px] leading-[13px] font-semibold text-ink">Live Q&amp;A: Building a Slow Morning Routine</p>
-              <p className="mt-1 text-[8px] text-muted">Sun, Aug 24 · 7:00 PM</p>
-              <span className="mt-2 block rounded-[6px] border py-1 text-center text-[9px] font-semibold" style={{ borderColor: color, color }}>
-                Set Reminder
-              </span>
-            </div>
+            <img src={eventImage} alt="Upcoming event: Live Q&A: Building a Slow Morning Routine" className="h-[154px] w-[165px] rounded-[10px]" />
             <div className="mt-3 flex items-center justify-between">
               <p className="text-[11px] font-semibold text-ink">Subscriptions</p>
               <p className="text-[8px] text-muted">View all ›</p>
