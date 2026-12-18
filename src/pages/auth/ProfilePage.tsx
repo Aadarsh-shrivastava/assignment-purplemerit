@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
 import { useLoaderData, useNavigate } from 'react-router-dom'
 import { AuthShell, ErrorText, fieldClass } from '../../auth/AuthShell'
 import { ImageIcon, User, Warning } from '../../auth/icons'
@@ -47,6 +47,20 @@ export default function ProfilePage() {
     setUploading(false)
   }
 
+  // Check availability as they type (debounced), like the design's "username taken" state.
+  useEffect(() => {
+    const name = username.trim()
+    if (!/^[a-zA-Z0-9._]{3,30}$/.test(name)) return
+    let live = true
+    const t = setTimeout(() => {
+      api
+        .checkUsername(name, first.trim(), last.trim())
+        .then((r) => live && setSuggestions(r.available ? null : r.suggestions))
+        .catch(() => {}) // the PATCH on submit still checks
+    }, 400)
+    return () => ((live = false), clearTimeout(t))
+  }, [username, first, last])
+
   const filled = first.trim() && last.trim() && username.trim()
   const ready = filled && avatar && !taken
 
@@ -63,20 +77,20 @@ export default function ProfilePage() {
       setBusy(false)
     }
   }
-  const buttonTone = ready ? 'bg-[#5b2eff] text-white' : photoError ? 'bg-[#8b8b94] text-white' : 'bg-ink text-white'
+  const buttonTone = ready ? 'bg-[#592eff] text-white' : photoError ? 'bg-[#8b8b94] text-white' : 'bg-ink text-white'
 
   return (
-    <AuthShell width={440} radius={20}>
-      <form onSubmit={submit} noValidate className="flex flex-col px-10 pt-[50px] pb-[38px]">
-        <h1 className="text-center text-[28px] font-bold tracking-[-0.3px] text-ink">Complete your profile</h1>
-        <p className="mt-5 text-center text-[14px] text-muted">This is how fans will see you.</p>
+    <AuthShell width={440} radius={20} anchor="profile">
+      <form onSubmit={submit} noValidate className="flex flex-col px-10 pt-[44px] pb-12 font-inter">
+        <h1 className="text-center text-[28px] font-bold text-ink">Complete your profile</h1>
+        <p className="mt-[18px] text-center text-[14px] text-muted">This is how fans will see you.</p>
 
         <input ref={fileRef} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ''))} />
-        <div className="mt-8 flex flex-col items-center">
+        <div className="mt-[22px] flex flex-col items-center">
           {avatar ? (
             <>
               <img src={avatar} alt="Profile photo" className="size-[85px] rounded-full object-cover" />
-              <button type="button" onClick={pick} className="mt-3 text-[14px] text-muted underline underline-offset-2 hover:text-ink">
+              <button type="button" onClick={pick} className="mt-[10px] -mb-[3px] text-[13px] text-muted underline underline-offset-2 hover:text-ink">
                 Replace Photo
               </button>
             </>
@@ -85,9 +99,9 @@ export default function ProfilePage() {
               type="button"
               onClick={pick}
               aria-label="Upload profile photo"
-              className={`relative flex size-[90px] items-center justify-center rounded-full bg-[#d9d9d9] text-[#7f7f7f] ${photoError ? 'ring-2 ring-[#e5484d]' : ''}`}
+              className={`relative flex size-[90px] items-center justify-center rounded-full bg-[#d9d9d9] text-[#7f7f7f] ${photoError ? 'ring-2 ring-[#e5484d] ring-inset' : ''}`}
             >
-              <User size={36} />
+              <User size={45} />
               <span className="absolute right-0 bottom-0 flex size-[22px] items-center justify-center rounded-full bg-[#2e2d34] text-[14px] leading-none font-semibold text-white">+</span>
             </button>
           )}
@@ -100,11 +114,11 @@ export default function ProfilePage() {
           </div>
         )}
 
-        <div className="mt-8 grid grid-cols-2 gap-3">
+        <div className="mt-[23px] grid grid-cols-2 gap-3">
           <Field label="First Name" value={first} onChange={setFirst} placeholder="First name" autoComplete="given-name" />
           <Field label="Last Name" value={last} onChange={setLast} placeholder="Last name" autoComplete="family-name" />
         </div>
-        <div className="mt-8">
+        <div className="mt-[23px]">
           <Field
             label="Username"
             value={username}
@@ -114,13 +128,13 @@ export default function ProfilePage() {
             error={taken}
           />
           {taken && (
-            <div className="mt-2 flex flex-col gap-2">
+            <div className="mt-1 flex flex-col gap-1.5">
               <ErrorText>This username is already taken.</ErrorText>
               {suggestions && suggestions.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 text-[12px] text-subtle">
+                <div className="flex flex-wrap items-start gap-2 text-[12px] leading-[15px] text-[#73737a]">
                   Try:
                   {suggestions.map((s) => (
-                    <button key={s} type="button" onClick={() => (setUsername(s), setSuggestions(null))} className="rounded-full bg-[#f0efec] px-[10px] py-[3px] text-[13px] text-ink hover:bg-[#e6e4e0]">
+                    <button key={s} type="button" onClick={() => (setUsername(s), setSuggestions(null))} className="rounded-full bg-[#f2f2f5] px-[10px] py-1 text-ink first-of-type:ml-1 hover:bg-[#e9e9ee]">
                       {s}
                     </button>
                   ))}
@@ -129,14 +143,14 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
-        <p className="mt-8 text-center text-[13px] text-muted">creators.app/{username.trim() || 'username'}</p>
+        <p className="mt-[23px] text-center text-[12px] text-muted">creators.app/{username.trim() || 'username'}</p>
 
         {formError && (
           <div className="mt-6">
             <ErrorText center>{formError}</ErrorText>
           </div>
         )}
-        <button type="submit" disabled={!filled || busy} className={`mt-8 h-12 w-full rounded-[8px] text-[16px] disabled:bg-[#e4e4e7] disabled:text-[#a1a1aa] ${buttonTone}`}>
+        <button type="submit" disabled={!filled || busy} className={`mt-[22px] h-12 w-full rounded-[8px] text-[16px] font-medium disabled:bg-[#e5e5e8] disabled:text-[#a6a6ad] ${buttonTone}`}>
           Continue
         </button>
       </form>
@@ -155,7 +169,7 @@ export default function ProfilePage() {
             <span className="flex size-14 items-center justify-center rounded-full bg-white">
               <Warning size={24} className="text-ink" />
             </span>
-            <span className="text-[14px] text-ink">Upload failed</span>
+            <span className="text-[14px] font-medium text-body">Upload failed</span>
           </div>
         </Dialog>
       )}
@@ -165,7 +179,7 @@ export default function ProfilePage() {
 
 function Field(p: { label: string; value: string; onChange: (v: string) => void; placeholder: string; autoComplete: string; error?: boolean }) {
   return (
-    <label className="flex flex-col gap-2">
+    <label className="flex flex-col gap-1">
       <span className="text-[13px] font-medium text-muted">{p.label}</span>
       <input value={p.value} onChange={(e) => p.onChange(e.target.value)} placeholder={p.placeholder} autoComplete={p.autoComplete} aria-invalid={p.error} className={fieldClass(p.error)} />
     </label>
@@ -174,19 +188,19 @@ function Field(p: { label: string; value: string; onChange: (v: string) => void;
 
 function Dialog(p: { title: string; sub: string; children: React.ReactNode; extra?: React.ReactNode; onCancel: () => void; action: string; onAction: () => void; busy?: boolean }) {
   return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center overflow-y-auto bg-black/10 p-6" role="dialog" aria-modal aria-label={p.title}>
-      <div className="w-full max-w-[440px] rounded-[20px] bg-white px-8 pt-8 pb-8 shadow-[0_12px_32px_#0000002e]">
-        <h2 className="text-center text-[22px] font-bold text-ink">{p.title}</h2>
-        <p className="mt-4 text-center text-[13px] text-muted">{p.sub}</p>
-        <div className="mx-auto mt-6 overflow-hidden rounded-[12px]" style={{ width: CROP, height: CROP, maxWidth: '100%' }}>
+    <div className="fixed inset-0 z-10 flex items-start justify-center overflow-y-auto bg-black/[0.02] p-6 pt-[max(24px,calc(50vh-320px))]" role="dialog" aria-modal aria-label={p.title}>
+      <div className="w-full max-w-[440px] rounded-[20px] bg-white px-8 pt-[30px] pb-8 font-inter shadow-[0_12px_32px_#0000002e]">
+        <h2 className="text-center text-[22px] font-bold text-body">{p.title}</h2>
+        <p className="mt-[15px] text-center text-[13px] leading-4 text-muted">{p.sub}</p>
+        <div className="mx-auto mt-[22px] overflow-hidden rounded-[12px]" style={{ width: CROP, height: CROP, maxWidth: '100%' }}>
           {p.children}
         </div>
         {p.extra}
-        <div className="mt-6 grid grid-cols-2 gap-6">
-          <button type="button" onClick={p.onCancel} className="h-12 text-[15px] text-muted hover:text-ink">
+        <div className="mt-5 grid grid-cols-[158px_1fr] gap-3">
+          <button type="button" onClick={p.onCancel} className="h-12 text-[14px] text-muted hover:text-ink">
             Cancel
           </button>
-          <button type="button" onClick={p.onAction} disabled={p.busy} className="h-12 rounded-[8px] bg-ink text-[15px] text-white disabled:opacity-60">
+          <button type="button" onClick={p.onAction} disabled={p.busy} className="h-12 rounded-[8px] bg-ink text-[16px] font-medium text-white disabled:opacity-60">
             {p.action}
           </button>
         </div>
@@ -197,7 +211,7 @@ function Dialog(p: { title: string; sub: string; children: React.ReactNode; extr
 
 function CropModal({ src, busy, onCancel, onSave }: { src: string; busy: boolean; onCancel: () => void; onSave: (image: Blob) => void }) {
   const [img, setImg] = useState<HTMLImageElement | null>(null)
-  const [zoom, setZoom] = useState(1.3)
+  const [zoom, setZoom] = useState(1.5)
   const [pos, setPos] = useState({ x: 0, y: 0 })
   const drag = useRef<{ x: number; y: number } | null>(null)
 
@@ -231,10 +245,10 @@ function CropModal({ src, busy, onCancel, onSave }: { src: string; busy: boolean
 
   return (
     <Dialog title="Crop your photo" sub="For best results, use a PNG or JPG image at least 300 × 300px." onCancel={onCancel} action="Save Photo" onAction={save} busy={busy} extra={
-      <div className="mx-auto mt-6 flex items-center gap-4 px-1" style={{ maxWidth: CROP }}>
-        <ImageIcon size={14} className="text-body" />
+      <div className="mx-auto mt-5 flex items-center gap-4" style={{ maxWidth: CROP }}>
+        <ImageIcon size={16} className="text-body" />
         <input type="range" min={1} max={3} step={0.01} value={zoom} onChange={(e) => setZoom(+e.target.value)} aria-label="Zoom" className="zoom-range h-1 flex-1" />
-        <ImageIcon size={18} className="text-body" />
+        <ImageIcon size={19} className="text-body" />
       </div>
     }>
       <div

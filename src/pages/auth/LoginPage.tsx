@@ -20,7 +20,7 @@ export default function LoginPage() {
 
   if (step === 'start')
     return (
-      <AuthShell blur={false}>
+      <AuthShell anchor={mode}>
         <StartStep
           mode={mode}
           setMode={setMode}
@@ -39,9 +39,9 @@ export default function LoginPage() {
     )
 
   return (
-    <AuthShell>
+    <AuthShell anchor={step === 'reset' || step === 'inbox' ? 'password' : step}>
       <div className="flex flex-col px-12 pt-12 pb-12">
-        <button type="button" aria-label="Back" onClick={back(step === 'reset' ? 'password' : step === 'inbox' ? 'reset' : 'start')} className="mb-8 w-fit text-muted hover:text-ink">
+        <button type="button" aria-label="Back" onClick={back(step === 'reset' ? 'password' : step === 'inbox' ? 'reset' : 'start')} className="mb-6 w-fit text-muted hover:text-ink">
           <ArrowLeft />
         </button>
         {step !== 'otp' && <EmailPill email={email} onEdit={back('start')} />}
@@ -56,14 +56,14 @@ export default function LoginPage() {
 }
 
 const Heading = ({ title, sub }: { title: string; sub: ReactNode }) => (
-  <div className="mb-7 flex flex-col gap-2">
-    <h1 className="text-[18px] font-medium text-ink">{title}</h1>
+  <div className="mb-[23px] flex flex-col gap-1.5">
+    <h1 className="text-[18px] font-medium text-body">{title}</h1>
     <p className="text-[16px] text-muted">{sub}</p>
   </div>
 )
 
 const EmailPill = ({ email, onEdit }: { email: string; onEdit: () => void }) => (
-  <div className="mb-9 flex h-[55px] items-center justify-between rounded-[8px] bg-[#f0efec] px-4">
+  <div className="mb-6 flex h-[56px] items-center justify-between rounded-[8px] bg-[#f1f0ec] px-4">
     <span className="text-[16px] text-body">{email}</span>
     <button type="button" onClick={onEdit} className="text-[16px] font-semibold text-ink">
       Edit
@@ -103,12 +103,12 @@ function StartStep(p: {
   return (
     <>
       <form onSubmit={submit} noValidate className="flex flex-col px-12 pt-12 pb-8">
-        <span className="mx-auto size-[72px] rounded-full bg-[repeating-conic-gradient(#ececec_0_25%,#fafafa_0_50%)] bg-[length:12px_12px]" aria-hidden />
-        <h1 className="mt-7 text-center text-[20px] font-semibold text-body">Welcome to Creators.app</h1>
-        <p className="mt-2 text-center text-[16px] text-muted">Please sign in or sign up below.</p>
+        <span className="mx-auto size-[72px] rounded-full bg-[repeating-conic-gradient(#ececec_0_25%,#fafafa_0_50%)] bg-[length:9px_9px]" aria-hidden />
+        <h1 className="mt-[23px] text-center text-[20px] font-semibold text-body">Welcome to Creators.app</h1>
+        <p className="mt-1 text-center text-[16px] text-muted">Please sign in or sign up below.</p>
 
-        <div className="mt-10 mb-4 flex items-center justify-between">
-          <label htmlFor="identity" className="text-[15px] font-semibold text-body">
+        <div className="mt-6 mb-[23px] flex items-center justify-between">
+          <label htmlFor="identity" className="text-[16px] font-semibold text-body">
             {isEmail ? 'Email' : 'Mobile number'}
           </label>
           <button
@@ -117,7 +117,7 @@ function StartStep(p: {
               setError('')
               p.setMode(isEmail ? 'phone' : 'email')
             }}
-            className="flex items-center gap-2 text-[15px] font-semibold text-muted hover:text-ink"
+            className="flex items-center gap-2 text-[16px] font-semibold text-muted hover:text-ink [&>svg]:text-body"
           >
             {isEmail ? <Phone /> : <Envelope />}
             {isEmail ? 'Use Mobile Number' : 'Use Email'}
@@ -149,7 +149,7 @@ function StartStep(p: {
           />
         )}
         {error && (
-          <div className="mt-4">
+          <div className="mt-6">
             <ErrorText>{error}</ErrorText>
           </div>
         )}
@@ -158,17 +158,19 @@ function StartStep(p: {
         </PrimaryButton>
       </form>
 
+      {/* The divider stays in phone mode too (the design keeps it under the button). */}
+      {!isEmail && <hr className="border-[#f0eeeb]" />}
       {isEmail && (
-        <div className="flex flex-col gap-3 border-t border-line px-12 pt-8 pb-10">
+        <div className="flex flex-col gap-3 border-t border-[#f0eeeb] px-12 pt-8 pb-12">
           {[
-            ['Google', <GoogleLogo key="g" />],
-            ['Apple', <AppleLogo key="a" />],
+            ['Google', <GoogleLogo key="g" size={24} />],
+            ['Apple', <AppleLogo key="a" size={24} />],
           ].map(([name, logo]) => (
             <button
               key={name as string}
               type="button"
               onClick={() => p.onSocial().catch((err: Error) => setError(err.message))}
-              className="flex h-[41px] items-center justify-center gap-3 rounded-[8px] border border-line bg-[#fafaf9] text-[16px] font-semibold text-body hover:bg-[#f3f3f1]"
+              className="flex h-[42px] items-center justify-center gap-2 rounded-[8px] border border-line bg-[#fafaf8] text-[16px] font-semibold text-body hover:bg-[#f3f3f1]"
             >
               {logo}
               Sign in with {name}
@@ -221,14 +223,14 @@ function PasswordStep({ email, onForgot, onDone }: { email: string; onForgot: ()
       <Heading title="Enter your password" sub="Welcome back! Enter your password to continue." />
       <PasswordInput value={pw} onChange={(v) => (setPw(v), setError(''))} placeholder="Enter your password" error={!!error} autoComplete="current-password" />
       {error && (
-        <div className="mt-3">
+        <div className="mt-2">
           <ErrorText>{error}</ErrorText>
         </div>
       )}
-      <button type="button" onClick={onForgot} className="mt-5 self-end text-[16px] font-semibold text-ink">
+      <button type="button" onClick={onForgot} className="mt-[9px] self-end text-[16px] font-semibold text-ink">
         Forgot password?
       </button>
-      <PrimaryButton className="mt-7" disabled={!pw || busy}>
+      <PrimaryButton className="mt-[23px]" disabled={!pw || busy}>
         Log In
       </PrimaryButton>
     </form>
@@ -258,13 +260,13 @@ function CreateStep({ email, onDone }: { email: string; onDone: (u: User) => voi
     <form onSubmit={submit} className="flex flex-col" onBlur={() => pw && setTouched(true)}>
       <Heading title="Create a password" sub="You're creating a new Creators.app account." />
       <PasswordInput value={pw} onChange={(v) => (setPw(v), setServerError(''))} placeholder="Create a password" error={showError || !!serverError} autoComplete="new-password" />
-      <div className="mt-4 mb-7">
+      <div className="mt-3 mb-[23px]">
         {serverError ? (
           <ErrorText>{serverError}</ErrorText>
         ) : showError ? (
           <ErrorText>Password must be 8+ characters and include a letter, a number, and a symbol.</ErrorText>
         ) : (
-          <p className="text-[13px] text-muted">Use 8+ characters with a mix of letters, numbers &amp; symbols.</p>
+          <p className="font-inter text-[12px] leading-4 text-muted">Use 8+ characters with a mix of letters, numbers &amp; symbols.</p>
         )}
       </div>
       <PrimaryButton disabled={!strong || busy}>Create Account</PrimaryButton>
@@ -307,7 +309,7 @@ function InboxStep({ email, onBack, onResend }: { email: string; onBack: () => v
       <PrimaryButton type="button" onClick={onBack}>
         Back to Log In
       </PrimaryButton>
-      <p className="mt-8 text-[13px] text-muted">
+      <p className="mt-6 font-inter text-[13px] leading-4 text-muted">
         Didn't get it?{' '}
         <button type="button" onClick={onResend} className="hover:text-ink">
           Resend link
@@ -378,11 +380,11 @@ function OtpStep({ phone, onDone }: { phone: string; onDone: (u: User) => void }
         ))}
       </div>
       {error && (
-        <div className="mt-7">
+        <div className="mt-6">
           <ErrorText>{error}</ErrorText>
         </div>
       )}
-      <p className="mt-8 text-center text-[13px] text-muted">
+      <p className="mt-6 text-center font-inter text-[12px] leading-4 text-muted">
         Didn't get a code?{' '}
         {left > 0 ? (
           <span className="text-body">Resend in 00:{String(left).padStart(2, '0')}</span>
@@ -404,7 +406,7 @@ function OtpStep({ phone, onDone }: { phone: string; onDone: (u: User) => void }
           </button>
         )}
       </p>
-      <PrimaryButton className="mt-8" disabled={code.length !== OTP_LEN || busy}>
+      <PrimaryButton className="mt-6" disabled={code.length !== OTP_LEN || busy}>
         Verify
       </PrimaryButton>
     </form>

@@ -25,6 +25,10 @@ export const api = {
   socialLogin: () => user(request('POST', '/auth/demo')),
   logout: () => request('POST', '/auth/logout'),
   updateProfile: (patch: Partial<Pick<User, 'firstName' | 'lastName' | 'username' | 'site'>>) => user(request('PATCH', '/me', patch)),
+  checkUsername: (username: string, firstName: string, lastName: string) => {
+    const q = new URLSearchParams({ ...(firstName && { firstName }), ...(lastName && { lastName }) })
+    return request<{ available: boolean; suggestions: string[] }>('GET', `/usernames/${encodeURIComponent(username)}?${q}`)
+  },
   uploadAvatar: (image: Blob) => request<{ avatarUrl: string }>('PUT', '/me/avatar', image).then((r) => r.avatarUrl),
 }
 
