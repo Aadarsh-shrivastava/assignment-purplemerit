@@ -43,7 +43,7 @@ const Caption = ({ children, className = '' }: { children: string; className?: s
   <p className={`pt-1 pb-1.5 text-[12px] leading-4 text-tertiary ${className}`}>{children}</p>
 )
 
-const itemClass = 'flex w-full items-center justify-between rounded-[8px] border px-[10px] py-[9px] text-[16px] leading-6'
+const itemClass = 'flex w-full items-center justify-between rounded-[8px] px-[10px] py-[9px] text-[16px] leading-6'
 
 function NavItem({ item }: { item: Item }) {
   const inner = (
@@ -62,7 +62,7 @@ function NavItem({ item }: { item: Item }) {
   return (
     <NavLink
       to={item.to}
-      className={({ isActive }) => `${itemClass} ${isActive ? 'border-line bg-white' : 'border-transparent hover:bg-white/60'}`}
+      className={({ isActive }) => `${itemClass} ${isActive ? 'bg-[#f0eeeb]' : 'hover:bg-[#f0eeeb]/60'}`}
     >
       {inner}
     </NavLink>
@@ -71,7 +71,7 @@ function NavItem({ item }: { item: Item }) {
 
 export default function Sidebar() {
   return (
-    <aside className="sticky top-0 flex h-screen w-[266px] shrink-0 flex-col gap-5 overflow-y-auto border border-[#c0bebc] bg-soft px-5 py-6">
+    <aside className="sticky top-0 flex h-screen w-[266px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-white px-5 py-6">
       <div className="flex items-center gap-2">
         <span className="size-6 rounded-[6px] bg-ink" />
         <span className="text-[16px] leading-6 font-semibold">Creators.app</span>
@@ -79,7 +79,7 @@ export default function Sidebar() {
 
       <div className="flex flex-col gap-2">
         <Caption>YOUR WEBSITE</Caption>
-        <button type="button" className="flex h-14 w-[224px] items-center gap-[10px] rounded-[12px] border border-line bg-white px-[11px] text-left">
+        <button type="button" className="flex h-14 w-[224px] items-center gap-[10px] rounded-[12px] border border-[#e3e0db] bg-[#fafaf8] px-[11px] text-left">
           <span className="flex size-8 items-center justify-center rounded-full bg-[#2b2b2b] font-manrope text-[12px] font-semibold tracking-[0.12px] text-white">
             AK
           </span>
@@ -99,7 +99,7 @@ export default function Sidebar() {
 
       <div className="flex-1" />
 
-      <button type="button" className="flex h-[63px] items-center justify-between rounded-[12px] border border-line bg-white px-[10px] py-[9px] text-left">
+      <button type="button" className="flex h-[63px] items-center justify-between rounded-[12px] border border-[#e3e0db] bg-[#fafaf8] px-[10px] py-[9px] text-left">
         <span className="flex size-8 items-center justify-center rounded-full bg-[#2b2b2b] font-manrope text-[12px] font-semibold tracking-[0.12px] text-white">
           KD
         </span>
