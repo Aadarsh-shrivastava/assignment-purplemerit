@@ -104,10 +104,10 @@ function StartStep(p: {
     <>
       <form onSubmit={submit} noValidate className="flex flex-col px-12 pt-12 pb-8">
         <span className="mx-auto size-[72px] rounded-full bg-[repeating-conic-gradient(#ececec_0_25%,#fafafa_0_50%)] bg-[length:9px_9px]" aria-hidden />
-        <h1 className="mt-[23px] text-center text-[20px] font-semibold text-body">Welcome to Creators.app</h1>
-        <p className="mt-1 text-center text-[16px] text-muted">Please sign in or sign up below.</p>
+        <h1 className="mt-6 text-center text-[20px] leading-7 font-semibold text-body">Welcome to Creators.app</h1>
+        <p className="mt-1 text-center text-[16px] leading-6 text-muted">Please sign in or sign up below.</p>
 
-        <div className="mt-6 mb-[23px] flex items-center justify-between">
+        <div className="mt-6 mb-6 flex items-center justify-between">
           <label htmlFor="identity" className="text-[16px] font-semibold text-body">
             {isEmail ? 'Email' : 'Mobile number'}
           </label>
@@ -117,7 +117,7 @@ function StartStep(p: {
               setError('')
               p.setMode(isEmail ? 'phone' : 'email')
             }}
-            className="flex items-center gap-2 text-[16px] font-semibold text-muted hover:text-ink [&>svg]:text-body"
+            className="flex items-center gap-1.5 text-[16px] font-semibold text-muted hover:text-ink [&>svg]:text-body"
           >
             {isEmail ? <Phone /> : <Envelope />}
             {isEmail ? 'Use Mobile Number' : 'Use Email'}
@@ -163,14 +163,14 @@ function StartStep(p: {
       {isEmail && (
         <div className="flex flex-col gap-3 border-t border-[#f0eeeb] px-12 pt-8 pb-12">
           {[
-            ['Google', <GoogleLogo key="g" size={24} />],
-            ['Apple', <AppleLogo key="a" size={24} />],
+            ['Google', <GoogleLogo key="g" size={20} />],
+            ['Apple', <AppleLogo key="a" size={20} />],
           ].map(([name, logo]) => (
             <button
               key={name as string}
               type="button"
               onClick={() => p.onSocial().catch((err: Error) => setError(err.message))}
-              className="flex h-[42px] items-center justify-center gap-2 rounded-[8px] border border-line bg-[#fafaf8] text-[16px] font-semibold text-body hover:bg-[#f3f3f1]"
+              className="flex h-[42px] items-center justify-center gap-2.5 rounded-[12px] border border-line bg-[#fafaf8] text-[16px] font-semibold text-body hover:bg-[#f3f3f1]"
             >
               {logo}
               Sign in with {name}
