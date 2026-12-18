@@ -25,3 +25,7 @@ dist-ssr
 
 # Figma PNG exports (reference only)
 design/
+
+# Raw design assets and Figma metadata exports (local only)
+/assets/
+/bulkmeta--*.json
