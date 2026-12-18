@@ -8,6 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "start": "npm run start:backend & npm run start:frontend",
+    "start:frontend": "vite",
+    "start:backend": "npm --prefix server run dev",
     "test": "node --test src/lib/*.test.ts src/auth/*.test.ts && npm --prefix server test",
     "dev:api": "npm --prefix server run dev"
   },
