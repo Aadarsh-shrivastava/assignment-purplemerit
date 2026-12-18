@@ -87,3 +87,14 @@ test('username suggestions never end in a separator', async () => {
   const res = await call('PATCH', '/api/me', { username: 'maya' }, cookie)
   assert.deepEqual(res.json().error.details.suggestions, ['itsmaya', 'maya.creates', 'themaya'])
 })
+
+test('username availability is checked live', async () => {
+  const phone = '+919888888888'
+  await call('POST', '/api/auth/otp', { phone })
+  const cookie = sid(await call('POST', '/api/auth/otp/verify', { phone, code: '123456' }))
+  assert.deepEqual((await call('GET', '/api/usernames/maya?firstName=Maya&lastName=Chen', undefined, cookie)).json(), {
+    available: false,
+    suggestions: ['maya.chen', 'maya_c', 'itsmaya'],
+  })
+  assert.equal((await call('GET', '/api/usernames/someone.new', undefined, cookie)).json().available, true)
+})

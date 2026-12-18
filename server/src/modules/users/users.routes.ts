@@ -70,6 +70,23 @@ export default async function usersRoutes(app: FastifyInstance, { db }: { db: DB
     },
   )
 
+  // Live availability check while the creator types a username.
+  app.get<{ Params: { username: string }; Querystring: { firstName?: string; lastName?: string } }>(
+    '/usernames/:username',
+    {
+      preHandler: app.requireAuth,
+      schema: {
+        params: { type: 'object', properties: { username: { type: 'string', pattern: '^[a-zA-Z0-9._]{3,30}$' } } },
+        querystring: { type: 'object', additionalProperties: false, properties: { firstName: name, lastName: name } },
+      },
+    },
+    async (req) => {
+      const id = req.userId!
+      if (users.isUsernameFree(req.params.username, id)) return { available: true, suggestions: [] }
+      return { available: false, suggestions: users.suggestUsernames(req.query.firstName ?? req.params.username, req.query.lastName ?? '', id) }
+    },
+  )
+
   app.put<{ Body: Buffer }>('/me/avatar', { preHandler: app.requireAuth, bodyLimit: MAX_AVATAR_BYTES }, async (req) => {
     const mime = req.headers['content-type']
     if (!Buffer.isBuffer(req.body) || req.body.length === 0 || (mime !== 'image/png' && mime !== 'image/jpeg'))
