@@ -37,6 +37,8 @@ function RootLayout() {
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    // First load: loaders call the API before anything renders, so paint this until a sleeping backend answers.
+    hydrateFallbackElement: <ApiWakingUp />,
     children: [
   { path: '/', element: <LandingPage />, loader: signedOut },
   { path: '/login', element: <LoginPage />, loader: signedOut },
